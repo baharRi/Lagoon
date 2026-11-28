@@ -19,6 +19,9 @@ screen = pygame.display.set_mode((25 * TILE_SIZE, 18 * TILE_SIZE))
 pygame.display.set_caption("Lagoon")
 clock = pygame.time.Clock()
 font = pygame.font.Font(None, 28)
+big_font = pygame.font.Font(None, 72)
+overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+overlay.fill((0, 0, 0, 160))
 
 wall_image = pygame.image.load("assets/environment/wall.png").convert()
 
@@ -67,7 +70,10 @@ def load_map(path):
     return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items}
 
 #load the json files
-MAPS = {path.stem: load_map(path) for path in sorted(Path("maps").glob("*.json"))}
+def load_all_maps():
+    return {path.stem: load_map(path) for path in sorted(Path("maps").glob("*.json"))}
+
+MAPS = load_all_maps()
 for name, map_data in MAPS.items():
     for _, warp in map_data["warps"]:
         if warp["to"] not in MAPS:
@@ -81,8 +87,15 @@ def start_map(name, col=None, row=None):
     player.place_at(col, row)
     return map_data
 
-player = Player()
-map = start_map("map1")
+def new_game():
+    global player, MAPS
+    MAPS = load_all_maps()
+    player = Player()
+    return start_map("map1")
+
+current_map = new_game()
+state = "playing"
+game_over_timer = 0
 
 #game loop
 running = True
@@ -91,47 +104,72 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_j:
-                player.take_damage(10)
-            elif event.key == pygame.K_k:
-                player.heal(10)
-            elif pygame.K_1 <= event.key <= pygame.K_8:
-                player.inventory.select(event.key - pygame.K_1)
-            elif event.key == pygame.K_e:
-                player.use_item()
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button ==  1:
-            player.attack(map["enemies"])
+            if state == "playing":
 
-    map["enemies"] = [e for e in map["enemies"] if e.alive]
+                if event.key == pygame.K_j:
+                    player.take_damage(10)
+                elif event.key == pygame.K_k:
+                    player.heal(10)
+                elif pygame.K_1 <= event.key <= pygame.K_8:
+                    player.inventory.select(event.key - pygame.K_1)
+                elif event.key == pygame.K_e:
+                    player.use_item()
+
+            elif state == "game_over":
+                if event.key == pygame.K_r:
+                    current_map = new_game()
+                    state = "playing"
+                    game_over_timer = 0
+                elif event.key == pygame.k_ESCAPE:
+                    running = False
+        
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button ==  1:
+            player.attack(current_map["enemies"])
+
+    current_map["enemies"] = [e for e in current_map["enemies"] if e.alive]
 
     if player.alive:
         dx, dy = player.read_input()
-        player.move(dx, dy, map["walls"])
+        player.move(dx, dy, current_map["walls"])
 
-        for item in map["items"][:]:
+        for item in current_map["items"][:]:
             if player.rect.colliderect(item.rect) and player.inventory.add(item):
-                map["items"].remove(item)
+                current_map["items"].remove(item)
+
+    else:                                                   # NEW
+        game_over_timer += 1                                # NEW
+        if game_over_timer >= FPS:                          # NEW
+            state = "game_over"                             # NEW
 
     #warps
-    for rect, warp in map["warps"]:
+    for rect, warp in current_map["warps"]:
         if player.rect.colliderect(rect) and warp["to"] in MAPS:
-            map = start_map(warp["to"], warp.get("to_x"), warp.get("to_y"))
+            current_map = start_map(warp["to"], warp.get("to_x"), warp.get("to_y"))
             break
 
     #updating so enemy follows player
-    for enemy in map["enemies"]:
-        enemy.update(player, map["walls"])
+    for enemy in current_map["enemies"]:
+        enemy.update(player, current_map["walls"])
 
     player.update()
     
     #drawing everything
-    screen.blit(map["background"], (0, 0))
+    screen.blit(current_map["background"], (0, 0))
 
-    drawables = map["trees"] + map["enemies"] + map["items"] + [player]
+    drawables = current_map["trees"] + current_map["enemies"] + current_map["items"] + [player]
     for thing in sorted(drawables, key=lambda t:t.rect.bottom):
         thing.draw(screen)
     player.draw_health_bar(screen)
     player.inventory.draw(screen)
+
+    if state == "game_over":
+        screen.blit(overlay, (0, 0))
+        title = big_font.render("You died", True, (255, 255, 255))
+        hint = font.render("Press R to restart or Esc to quit", True, (200, 200, 200))
+        center = screen.get_rect().center
+        screen.blit(title, title.get_rect(center=(center[0], center[1] - 20)))
+        screen.blit(hint, hint.get_rect(center=(center[0], center[1] + 30)))
+
 
     pygame.display.flip()
     clock.tick(FPS)

@@ -64,8 +64,6 @@ def load_map(path):
 
     for wall in walls: 
         background.blit(wall_image, wall)
-    for rect, _ in warps:
-        pygame.draw.rect(background, WARP_COLOR, rect, 3)
 
     return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items}
 
@@ -136,10 +134,10 @@ while running:
             if player.rect.colliderect(item.rect) and player.inventory.add(item):
                 current_map["items"].remove(item)
 
-    else:                                                   # NEW
-        game_over_timer += 1                                # NEW
-        if game_over_timer >= FPS:                          # NEW
-            state = "game_over"                             # NEW
+    else:
+        game_over_timer += 1
+        if game_over_timer >= FPS:
+            state = "game_over"
 
     #warps
     for rect, warp in current_map["warps"]:

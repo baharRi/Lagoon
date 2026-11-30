@@ -124,6 +124,9 @@ while running:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button ==  1:
             player.attack(current_map["enemies"])
 
+    for e in current_map["enemies"]:
+        if not e.alive:
+            current_map["items"].extend(e.roll_drops())
     current_map["enemies"] = [e for e in current_map["enemies"] if e.alive]
 
     if player.alive:

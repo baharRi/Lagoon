@@ -37,6 +37,14 @@ class Enemy(Entity):
         if not self.alive:
             return
 
+        #knockback
+        if self.knockback_frames > 0:
+            self.knockback_frames -=1
+            facing = self.facing
+            self.move(self.knockback.x, self.knockback.y, walls, speed=self.KNOCKBACK_SPEED)
+            self.facing = facing
+            return
+        
         #looking for player
         if self.can_see(player, walls):
             self.target = player.rect.center

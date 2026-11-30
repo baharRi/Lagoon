@@ -9,6 +9,8 @@ class Entity:
     MAX_HEALTH = 50
     INVINCIBLE_FRAMES = 30
     SPRITE_PREFIX = None
+    KNOCKBACK_SPEED = 4
+    KNOCKBACK_FRAMES = 10
 
     def __init__(self):
         self.rect = pygame.Rect(0, 0, self.SIZE, self.SIZE)
@@ -18,6 +20,8 @@ class Entity:
         self.facing = "front"
         self.images = {}
         self.hit_images = {}
+        self.knockback = pygame.Vector2(0, 0)
+        self.knockback_frames = 0
 
         self.load_sprites()
 
@@ -41,11 +45,16 @@ class Entity:
         self.rect.topleft = (col * TILE_SIZE + 4, row * TILE_SIZE + 4)
         self.pos.update(self.rect.topleft)
     
-    def take_damage(self, amount):
+    def take_damage(self, amount, source_pos=None):
         if self.invincible_frames > 0 or not self.alive:
             return
         self.health = max(0, self.health - amount)
         self.invincible_frames = self.INVINCIBLE_FRAMES
+        if source_pos is not None:
+            away = pygame.Vector2(self.rect.center) - pygame.Vector2(source_pos)
+            if away.length_squared() > 0:
+                self.knockback = away
+                self.knockback_frames = self.KNOCKBACK_FRAMES
 
     def heal(self, amount):
         if self.alive:
@@ -61,7 +70,7 @@ class Entity:
             image = self.hit_images[self.facing]
         surface.blit(image, self.rect)
 
-    def move(self, dx, dy, walls):
+    def move(self, dx, dy, walls, speed=None):
         direction = pygame.Vector2(dx, dy)
         if direction.length_squared() > 0:
             direction = direction.normalize() * self.SPEED

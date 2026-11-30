@@ -57,7 +57,7 @@ class Player(Entity):
         hitbox = weapon.get_hitbox(self.rect, self.facing)
         for enemy in enemies:
             if hitbox.colliderect(enemy.rect):
-                enemy.take_damage(weapon.DAMAGE)
+                enemy.take_damage(weapon.DAMAGE, self.rect.center)
             self.attack_cooldown = weapon.COOLDOWN
             self.slash_rect = hitbox
             self.slash_frames = 6

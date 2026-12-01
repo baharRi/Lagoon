@@ -15,7 +15,13 @@ from items import ITEM_TYPES
 #setting up
 pygame.init()
 
-screen = pygame.display.set_mode((25 * TILE_SIZE, 18 * TILE_SIZE))
+VIEW_WIDTH = 25 * TILE_SIZE
+VIEW_HEIGHT = 18 * TILE_SIZE
+FULLSCREEN = False
+
+flags = pygame.SCALED | (pygame.FULLSCREEN if FULLSCREEN else 0)
+
+screen = pygame.display.set_mode((VIEW_WIDTH, VIEW_HEIGHT), flags)
 pygame.display.set_caption("Lagoon")
 clock = pygame.time.Clock()
 font = pygame.font.Font(None, 28)
@@ -65,7 +71,19 @@ def load_map(path):
     for wall in walls: 
         background.blit(wall_image, wall)
 
+    for rect, _ in warps:
+        pygame.draw.rect(background, WARP_COLOR, rect, 3)
+
     return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items}
+
+#camera following the player
+def get_camera(player, map_size):
+    map_w, map_h = map_size
+    x = player.rect.centerx - VIEW_WIDTH // 2
+    y = player.rect.centery - VIEW_HEIGHT // 2
+    x = max(0, min(x, map_w - VIEW_WIDTH))
+    y = max(0, min(y, map_h - VIEW_HEIGHT))
+    return pygame.Rect(x, y, VIEW_WIDTH, VIEW_HEIGHT)
 
 #load the json files
 def load_all_maps():
@@ -95,6 +113,10 @@ current_map = new_game()
 state = "playing"
 game_over_timer = 0
 
+WORLD_W = max(m["background"].get_width() for m in MAPS.values())
+WORLD_H = max(m["background"].get_height() for m in MAPS.values())
+world = pygame.Surface((WORLD_W, WORLD_H))
+
 #game loop
 running = True
 while running:
@@ -112,6 +134,8 @@ while running:
                     player.inventory.select(event.key - pygame.K_1)
                 elif event.key == pygame.K_e:
                     player.use_item()
+                elif event.key == pygame.K_F11:
+                    pygame.display.toggle_fullscreen()
 
             elif state == "game_over":
                 if event.key == pygame.K_r:
@@ -155,11 +179,14 @@ while running:
     player.update()
     
     #drawing everything
-    screen.blit(current_map["background"], (0, 0))
+    camera = get_camera(player, current_map["background"].get_size())
+    world.blit(current_map["background"], camera.topleft, camera)
 
     drawables = current_map["trees"] + current_map["enemies"] + current_map["items"] + [player]
     for thing in sorted(drawables, key=lambda t:t.rect.bottom):
-        thing.draw(screen)
+        if thing.rect.colliderect(camera):
+            thing.draw(world)
+    screen.blit(world, (0, 0), camera)
     player.draw_health_bar(screen)
     player.inventory.draw(screen)
 

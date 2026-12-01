@@ -1,5 +1,6 @@
 
 import pygame
+from pathlib import Path
 
 from global_settings import TILE_SIZE
 
@@ -11,6 +12,7 @@ class Entity:
     SPRITE_PREFIX = None
     KNOCKBACK_SPEED = 4
     KNOCKBACK_FRAMES = 10
+    WALK_FRAME_TIME = 8
 
     def __init__(self):
         self.rect = pygame.Rect(0, 0, self.SIZE, self.SIZE)
@@ -23,13 +25,29 @@ class Entity:
         self.knockback = pygame.Vector2(0, 0)
         self.knockback_frames = 0
 
+        self.walk_images = {}
+        self.walk_hit_images = {}
+        self.moving = False
+        self.anim_timer = 0
+
         self.load_sprites()
 
     def load_sprites(self):
         if self.SPRITE_PREFIX is None:
             return
         for direction in {"front", "back", "left", "right"}:
+            pattern = "assets/{0}/{0}_{1}_walk{2}.png"
             path = f"assets/{self.SPRITE_PREFIX}/{self.SPRITE_PREFIX}_{direction}.png"
+            frames, hit_frames = [], []
+            while Path(pattern.format(self.SPRITE_PREFIX, direction, len(frames))).exists():
+                frame = pygame.image.load(pattern.format(self.SPRITE_PREFIX, direction, len(frames))).convert_alpha()
+                frame = pygame.transform.scale(frame, (self.SIZE, self.SIZE))
+                frames.append(frame)
+                hit_frames.append(pygame.mask.from_surface(frame).to_surface(
+                    setcolor=(255, 255, 255, 110), unsetcolor=(0, 0, 0, 0)
+                ))
+                self.walk_images[direction] = frames
+                self.walk_hit_images[direction] = hit_frames
             image = pygame.image.load(path).convert_alpha()
             image = pygame.transform.scale(image, (self.SIZE, self.SIZE))
             self.images[direction] = image
@@ -64,15 +82,31 @@ class Entity:
         if self.invincible_frames > 0:
             self.invincible_frames -= 1
 
+        if self.moving:
+            self.anim_timer +=1
+        else:
+            self.anim_timer = 0
+        self.moving = False
+
     def draw(self, surface):
-        image = self.images[self.facing]
-        if self.alive and self.invincible_frames > 0 and (self.invincible_frames // 5) % 2 == 0:
-            image = self.hit_images[self.facing]
+        walk = self.walk_images.get(self.facing)
+        flashing = self.alive and self.invincible_frames > 0 and (self.invincible_frames // 5) % 2 == 0
+
+        if walk and self.anim_timer > 0:
+            i = (self.anim_timer // self.WALK_FRAME_TIME) % len(walk)
+            image = self.walk_hit_images[self.facing][i] if flashing else walk[i]
+        else:
+            image = self.hit_images[self.facing] if flashing else self.images[self.facing]
         surface.blit(image, self.rect)
+        #image = self.images[self.facing]
+        #if self.alive and self.invincible_frames > 0 and (self.invincible_frames // 5) % 2 == 0:
+        #    image = self.hit_images[self.facing]
+        #surface.blit(image, self.rect)
 
     def move(self, dx, dy, walls, speed=None):
         direction = pygame.Vector2(dx, dy)
         if direction.length_squared() > 0:
+            self.moving = True
             direction = direction.normalize() * self.SPEED
 
         #x axis, horizontal

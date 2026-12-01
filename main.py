@@ -18,6 +18,7 @@ pygame.init()
 VIEW_WIDTH = 25 * TILE_SIZE
 VIEW_HEIGHT = 18 * TILE_SIZE
 FULLSCREEN = False
+SHOW_WARPS = True
 
 flags = pygame.SCALED | (pygame.FULLSCREEN if FULLSCREEN else 0)
 
@@ -71,8 +72,9 @@ def load_map(path):
     for wall in walls: 
         background.blit(wall_image, wall)
 
-    for rect, _ in warps:
-        pygame.draw.rect(background, WARP_COLOR, rect, 3)
+    if SHOW_WARPS:
+        for rect, _ in warps:
+            pygame.draw.rect(background, WARP_COLOR, rect, 3)
 
     return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items}
 

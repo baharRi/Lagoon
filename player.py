@@ -1,6 +1,7 @@
 from turtle import width
 
 import pygame
+import sounds
 
 from global_settings import (
     FPS,
@@ -67,6 +68,7 @@ class Player(Entity):
         if item is None or not self.alive:
             return
         if item.use(self) and item.CONSUMABLE:
+            sounds.play("consume")
             self.inventory.consume(item)
 
     def update(self):

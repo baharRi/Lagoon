@@ -3,6 +3,7 @@ import pygame
 from pathlib import Path
 
 from global_settings import TILE_SIZE
+import sounds
 
 class Entity: 
     SIZE = TILE_SIZE - 4
@@ -68,6 +69,7 @@ class Entity:
             return
         self.health = max(0, self.health - amount)
         self.invincible_frames = self.INVINCIBLE_FRAMES
+        sounds.play(f"{self.SPRITE_PREFIX}hurt")
         if source_pos is not None:
             away = pygame.Vector2(self.rect.center) - pygame.Vector2(source_pos)
             if away.length_squared() > 0:

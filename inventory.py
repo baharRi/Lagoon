@@ -1,4 +1,5 @@
 import pygame
+import sounds
 
 class Inventory:
     MAX_CAPACITY = 8
@@ -25,10 +26,12 @@ class Inventory:
             for slot_item in self.items:
                 if type(slot_item) is type(item) and slot_item.count < slot_item.STACK:
                     slot_item.count +=1
+                    sounds.play("pickup")
                     return True
         if len(self.items) >= self.MAX_CAPACITY:
             return False
         self.items.append(item)
+        sounds.play("pickup")
         return True
 
     def remove(self, item):

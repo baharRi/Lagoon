@@ -25,5 +25,17 @@
   ],
     "items": [
     {"x": 8, "y": 9, "type": "potion"}
-  ]
+  ],
+  "npcs": [
+  {
+    "x": 10, "y": 10,
+    "sprite": "npc_warrior",
+    "name": "Filip the Warrior",
+    "lines": [
+      "Welcome to the Lagoon, traveler.",
+      "It's dangerous.",
+      "Keep a potion handy."
+    ]
+  }
+]
 }

@@ -6,6 +6,7 @@ import sounds
 from enemy import Enemy
 from player import Player
 from nature import Tree
+from npc import NPC
 from global_settings import (
     FPS,
     TILE_SIZE, 
@@ -39,7 +40,7 @@ def load_map(path):
     tiles = data["tiles"]
 
     walls = []
-    for row, line in enumerate(tiles):
+    for row, line in enumerate(tiles): #TODO: update these fors 
         for col, char in enumerate(line):
             if char == "#": 
                 walls.append(pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE))
@@ -66,6 +67,8 @@ def load_map(path):
         else:
             items.append(item_class(entry["x"], entry["y"]))
 
+    npcs = [NPC(e["x"], e["y"], e["sprite"], e["name"], e["lines"]) for e in data.get("npcs", [])]
+
     #draw the map
     background = pygame.Surface((len(tiles[0]) * TILE_SIZE, len(tiles) * TILE_SIZE))
     background.fill(FLOOR_COLOR)
@@ -77,7 +80,7 @@ def load_map(path):
         for rect, _ in warps:
             pygame.draw.rect(background, WARP_COLOR, rect, 3)
 
-    return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items}
+    return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items, "npcs": npcs}
 
 #camera following the player
 def get_camera(player, map_size):
@@ -114,11 +117,41 @@ def new_game():
 
 current_map = new_game()
 state = "playing"
+dialogue_npc = None
+dialogue_index = 0
 game_over_timer = 0
 
 WORLD_W = max(m["background"].get_width() for m in MAPS.values())
 WORLD_H = max(m["background"].get_height() for m in MAPS.values())
 world = pygame.Surface((WORLD_W, WORLD_H))
+
+def wrap_text(text, font, max_width):
+    lines, current = [], ""
+    for word in text.split(" "):
+        test = (current + " " + word).strip()
+        if font.size(test)[0] <= max_width:
+            current = test
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+def draw_dialogue(surface, npc, index): #TODO: make this prettier
+    box = pygame.Rect(20, surface.get_height() - 150, surface.get_width() - 40, 130)
+    pygame.draw.rect(surface, (20, 20, 30), box)
+    pygame.draw.rect(surface, (220, 180, 60), box, 3)
+
+    name = font.render(npc.name, True, (220, 180, 60))
+    surface.blit(name, (box.x + 16, box.y + 10))
+
+    y = box.y + 40
+    for line in wrap_text(npc.lines[index], font, box.width - 32):
+        surface.blit(font.render(line, True, (255, 255, 255)), (box.x + 16, y))
+        y += 24
+
+    hint = font.render("Press F", True, (150, 150, 150))
+    surface.blit(hint, hint.get_rect(bottomright=(box.right - 12, box.bottom - 8)))
 
 #game loop
 running = True
@@ -139,6 +172,21 @@ while running:
                     player.use_item()
                 elif event.key == pygame.K_F11:
                     pygame.display.toggle_fullscreen()
+                elif event.key == pygame.K_f:
+                    for npc in current_map["npcs"]:
+                        if npc.in_talk_range(player):
+                            npc.face(player)
+                            dialogue_npc = npc
+                            dialogue_index = 0
+                            state = "dialogue"
+                            break
+            
+            elif state == "dialogue":
+                if event.key in (pygame.K_f, pygame.K_RETURN, pygame.K_SPACE):
+                    dialogue_index += 1
+                    if dialogue_index >= len(dialogue_npc.lines):
+                        state = "playing"
+                        dialogue_npc = None
 
             elif state == "game_over":
                 if event.key == pygame.K_r:
@@ -151,51 +199,61 @@ while running:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button ==  1:
             player.attack(current_map["enemies"])
 
-    for e in current_map["enemies"]:
-        if not e.alive:
-            current_map["items"].extend(e.roll_drops())
-            sounds.play("death")
-    current_map["enemies"] = [e for e in current_map["enemies"] if e.alive]
+    if state != "dialogue":
+        for e in current_map["enemies"]:
+            if not e.alive:
+                current_map["items"].extend(e.roll_drops())
+                sounds.play("death")
+        current_map["enemies"] = [e for e in current_map["enemies"] if e.alive]
 
-    if player.alive:
-        dx, dy = player.read_input()
-        player.move(dx, dy, current_map["walls"])
+        if player.alive:
+            dx, dy = player.read_input()
+            player.move(dx, dy, current_map["walls"])
 
-        for item in current_map["items"][:]:
-            if player.rect.colliderect(item.rect) and player.inventory.add(item):
-                current_map["items"].remove(item)
+            for item in current_map["items"][:]:
+                if player.rect.colliderect(item.rect) and player.inventory.add(item):
+                    current_map["items"].remove(item)
 
-    else:
-        game_over_timer += 1
-        if game_over_timer >= FPS:
-            state = "game_over"
+        else:
+            game_over_timer += 1
+            if game_over_timer >= FPS:
+                state = "game_over"
 
-    #warps
-    for rect, warp in current_map["warps"]:
-        if player.rect.colliderect(rect) and warp["to"] in MAPS:
-            current_map = start_map(warp["to"], warp.get("to_x"), warp.get("to_y"))
-            break
+        #warps
+        for rect, warp in current_map["warps"]:
+            if player.rect.colliderect(rect) and warp["to"] in MAPS:
+                current_map = start_map(warp["to"], warp.get("to_x"), warp.get("to_y"))
+                break
 
-    #updating so enemy follows player
-    for enemy in current_map["enemies"]:
-        enemy.update(player, current_map["walls"])
+        #updating so enemy follows player
+        for enemy in current_map["enemies"]:
+            enemy.update(player, current_map["walls"])
 
-    player.update()
+        player.update()
     
     #drawing everything
     camera = get_camera(player, current_map["background"].get_size())
     world.blit(current_map["background"], camera.topleft, camera)
 
-    drawables = current_map["trees"] + current_map["enemies"] + current_map["items"] + [player]
+    drawables = current_map["trees"] + current_map["enemies"] + current_map["items"] + current_map["npcs"] + [player]
     for thing in sorted(drawables, key=lambda t:t.rect.bottom):
         if thing.rect.colliderect(camera):
             thing.draw(world)
+    
+    if state == "playing":
+        for npc in current_map["npcs"]:
+            if npc.in_talk_range(player):
+                npc.draw_prompt(world)
+
     screen.blit(world, (0, 0), camera)
     player.draw_health_bar(screen)
     player.inventory.draw(screen)
 
+    if state == "dialogue":
+        draw_dialogue(screen, dialogue_npc, dialogue_index)
+
     if state == "game_over":
-        screen.blit(overlay, (0, 0))
+        screen.blit(overlay, (0, 0)) #TODO: prettier died screen
         title = big_font.render("You died", True, (255, 255, 255))
         hint = font.render("Press R to restart or Esc to quit", True, (200, 200, 200))
         center = screen.get_rect().center
@@ -206,4 +264,4 @@ while running:
     pygame.display.flip()
     clock.tick(FPS)
 
-pygame.quit()
+pygame.quit() #TODO: main is getting long, split into multiple files

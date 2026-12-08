@@ -5,6 +5,7 @@ from pathlib import Path
 TILE_SIZE = 32
 FPS = 60
 SOUND_DIR = Path("assets/sounds")
+SHOW_WARPS = True
 
 #global colors
 FLOOR_COLOR = (74, 125, 69)

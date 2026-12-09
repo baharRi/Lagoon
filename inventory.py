@@ -1,13 +1,10 @@
 import pygame
 import sounds
+from global_settings import INV_BG_COLOR, INV_BORDER_COLOR, INV_SELECTED_COLOR
 
 class Inventory:
     MAX_CAPACITY = 8
     SLOT_SIZE = 40
-
-    INV_BG_COLOR = (60, 20, 20)
-    INV_SELECTED_COLOR = (200, 50, 50)
-    INV_BORDER_COLOR = (230, 230, 230)
 
     def __init__(self):
         self.items = []
@@ -51,7 +48,7 @@ class Inventory:
         y = surface.get_height() - self.SLOT_SIZE - 10
         for i in range(self.MAX_CAPACITY):
             slot = pygame.Rect(x0 + i * (self.SLOT_SIZE + 6), y, self.SLOT_SIZE, self.SLOT_SIZE)
-            pygame.draw.rect(surface, self.INV_BG_COLOR, slot)
+            pygame.draw.rect(surface, INV_BG_COLOR, slot)
             if i < len(self.items):
                 icon = self.items[i].icon
                 surface.blit(icon, icon.get_rect(center=slot.center))
@@ -59,5 +56,5 @@ class Inventory:
                 if item.count > 1:
                     label = self.font.render(str(item.count), True, (255, 255, 255))
                     surface.blit(label, label.get_rect(bottomright=(slot.right - 4, slot.bottom - 2)))
-            border = self.INV_SELECTED_COLOR if i == self.selected else self.INV_BORDER_COLOR
+            border = INV_SELECTED_COLOR if i == self.selected else INV_BORDER_COLOR
             pygame.draw.rect(surface, border, slot, 3)

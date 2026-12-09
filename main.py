@@ -78,7 +78,6 @@ WORLD_W = max(m["background"].get_width() for m in MAPS.values())
 WORLD_H = max(m["background"].get_height() for m in MAPS.values())
 world = pygame.Surface((WORLD_W, WORLD_H))
 
-
 #game loop
 ########################
 
@@ -178,7 +177,6 @@ while running:
         ui.draw_dialogue(dialogue_npc, dialogue_index)
     elif state == "game_over":
         ui.draw_game_over()
-
 
     pygame.display.flip()
     clock.tick(FPS)

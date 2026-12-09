@@ -23,7 +23,7 @@ def load_map(path):
     tiles = data["tiles"]
 
     walls = []
-    for row, line in enumerate(tiles): #TODO: update these fors
+    for row, line in enumerate(tiles):
         for col, char in enumerate(line):
             if char == "#": 
                 walls.append(pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE))

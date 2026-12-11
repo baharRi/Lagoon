@@ -1,72 +1,75 @@
-#reading a json map and building the layout
-import json
 from pathlib import Path
+
 import pygame
+import pytmx
 
 from enemy import Enemy
-from global_settings import TILE_SIZE, FLOOR_COLOR, WARP_COLOR, SHOW_WARPS
+from global_settings import TILE_SIZE, WARP_COLOR, SHOW_WARPS
 from items import ITEM_TYPES
-from nature import Tree
 from npc import NPC
-
-_wall_image = None
-
-def wall_image():
-    global _wall_image
-    if _wall_image is None:
-        _wall_image = pygame.image.load("assets/environment/wall.png").convert()
-    return _wall_image
 
 
 def load_map(path):
-    data = json.loads(path.read_text())
-    tiles = data["tiles"]
+    tmx = pytmx.load_pygame(str(path))
+    size = (tmx.width * TILE_SIZE, tmx.height * TILE_SIZE)
 
-    walls = []
-    for row, line in enumerate(tiles):
-        for col, char in enumerate(line):
-            if char == "#": 
-                walls.append(pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE))
-    
-    trees = [Tree(t["x"], t["y"]) for t in data.get("trees", [])]
-    walls += [tree.rect for tree in trees]
+    background = pygame.Surface(size) #ground layers drawn under entities
+    foreground = pygame.Surface(size, pygame.SRCALPHA) #layers drawn over entities
+    walls, warps, enemies, items, npcs = [], [], [], [], []
+    start = (1, 1)
 
-    warps = [
-        (pygame.Rect(w["x"] * TILE_SIZE, w["y"] * TILE_SIZE, TILE_SIZE, TILE_SIZE), w)
-        for w in data.get("warps", [])
-    ]
+    for layer in tmx.layers:
+        if isinstance(layer, pytmx.TiledTileLayer):
+            if not layer.visible:
+                continue
+            target = foreground if layer.name.startswith("above") else background
+            for col, row, image in layer.tiles():
+                target.blit(image, (col * TILE_SIZE, row * TILE_SIZE))
 
-    enemies = [Enemy(e["x"], e["y"]) for e in data.get("enemies", [])]
+        elif isinstance(layer, pytmx.TiledObjectGroup):
+            for obj in layer:
+                col, row = int(obj.x // TILE_SIZE), int(obj.y // TILE_SIZE)
+                props = obj.properties
 
-    items = []
-    for entry in data.get("items", []):
-        item_class = ITEM_TYPES.get(entry["type"])
-        if item_class is None:
-            print(f"Warning: unknown item type '{entry['type']}' in {path.stem}")
-        else:
-            items.append(item_class(entry["x"], entry["y"]))
+                if layer.name == "collision":
+                    walls.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
 
-    npcs = [NPC(e["x"], e["y"], e["sprite"], e["name"], e["lines"]) for e in data.get("npcs", [])]
+                elif layer.name == "warps":
+                    rect = pygame.Rect(obj.x, obj.y, obj.width, obj.height)
+                    warps.append((rect, dict(props))) #should hold "to", "to_x", "to_y"
 
-    #draw the map
-    background = pygame.Surface((len(tiles[0]) * TILE_SIZE, len(tiles) * TILE_SIZE))
-    background.fill(FLOOR_COLOR)
+                elif layer.name == "enemies":
+                    enemies.append(Enemy(col, row))
 
-    for wall in walls: 
-        background.blit(wall_image(), wall)
+                elif layer.name == "items":
+                    item_class = ITEM_TYPES.get(props.get("item"))
+                    if item_class is None:
+                        print(f"Warning: unknown item '{props.get('type')}' in {path.stem}")
+                    else:
+                        items.append(item_class(col, row))
+
+                elif layer.name == "npcs":
+                    lines = [l.strip() for l in props["lines"].split("\n") if l.strip()]
+                    npcs.append(NPC(col, row, props["sprite"], props["name"], lines))
+
+                elif layer.name == "start":
+                    start = (col, row)
 
     if SHOW_WARPS:
         for rect, _ in warps:
             pygame.draw.rect(background, WARP_COLOR, rect, 3)
 
-    return {"walls": walls, "trees": trees, "warps": warps, "start": data["start"], "background": background, "enemies": enemies, "items": items, "npcs": npcs}
+    return {
+        "walls": walls, "warps": warps, "start": start,
+        "background": background, "foreground": foreground,
+        "enemies": enemies, "items": items, "npcs": npcs,
+    }
 
-#load the json files
+
 def load_all_maps():
-    maps = {path.stem: load_map(path) for path in sorted(Path("maps").glob("*.json"))}
-
+    maps = {path.stem: load_map(path) for path in sorted(Path("maps").glob("*.tmx"))}
     for name, map_data in maps.items():
         for _, warp in map_data["warps"]:
-            if warp["to"] not in maps:
-                print(f"Warning: Warp in {name} points to unknown map {warp['to']}")
+            if warp.get("to") not in maps:
+                print(f"Warning: warp in {name} points to unknown map '{warp.get('to')}'")
     return maps

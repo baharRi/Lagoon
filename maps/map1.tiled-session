@@ -1,0 +1,42 @@
+{
+    "activeFile": "",
+    "expandedProjectPaths": [
+    ],
+    "fileStates": {
+        "map1.tmx": {
+            "expandedObjectLayers": [
+                7,
+                6,
+                4,
+                5
+            ],
+            "scale": 0.5,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 381,
+                "y": 242
+            }
+        },
+        "map2.tmx": {
+            "expandedObjectLayers": [
+                4,
+                5
+            ],
+            "scale": 0.6739062499999999,
+            "selectedLayer": 5,
+            "viewCenter": {
+                "x": 480.0370971481568,
+                "y": 320.51936007419437
+            }
+        }
+    },
+    "last.imagePath": "C:/Users/bahar/Documents/old_game/world_textures",
+    "map.lastUsedFormat": "tmx",
+    "openFiles": [
+    ],
+    "project": "map1.tiled-project",
+    "property.type": "string",
+    "recentFiles": [
+    ],
+    "tileset.lastUsedFormat": "tsx"
+}

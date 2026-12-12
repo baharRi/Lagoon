@@ -1,5 +1,5 @@
 {
-    "activeFile": "map1.tmx",
+    "activeFile": "map2.tmx",
     "expandedProjectPaths": [
         "."
     ],
@@ -18,42 +18,42 @@
         },
         "map1.tmx": {
             "expandedObjectLayers": [
-                6,
-                4,
                 7,
-                5
+                5,
+                4,
+                6
             ],
             "scale": 1,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 699.5,
-                "y": 439
+                "x": 762.5,
+                "y": 481
             }
         },
         "map2.tmx": {
             "expandedObjectLayers": [
-                6,
-                4,
                 7,
-                5
+                5,
+                4,
+                6
             ],
             "scale": 0.75,
-            "selectedLayer": 4,
+            "selectedLayer": 5,
             "viewCenter": {
-                "x": 520.6666666666666,
-                "y": 256
+                "x": 550,
+                "y": 325.33333333333337
             }
         },
         "map3.tmx": {
             "expandedObjectLayers": [
-                4,
-                5
+                5,
+                4
             ],
             "scale": 3,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 90.5,
-                "y": 212.33333333333331
+                "x": 640,
+                "y": 480.16666666666663
             }
         }
     },
@@ -66,16 +66,18 @@
         "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/ground.tsx",
         "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx",
         "map2.tmx",
-        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx"
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx",
+        "map3.tmx"
     ],
     "project": "map1.tiled-project",
     "property.type": "int",
     "recentFiles": [
-        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx",
-        "map2.tmx",
-        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx",
+        "map1.tmx",
         "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/ground.tsx",
-        "map1.tmx"
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx",
+        "map3.tmx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx",
+        "map2.tmx"
     ],
     "tileset.lastUsedFormat": "tsx"
 }

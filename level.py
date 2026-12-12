@@ -44,13 +44,13 @@ def load_map(path):
                 elif layer.name == "items":
                     item_class = ITEM_TYPES.get(props.get("item"))
                     if item_class is None:
-                        print(f"Warning: unknown item '{props.get('type')}' in {path.stem}")
+                        print(f"Warning: unknown item '{props.get('item')}' in {path.stem}")
                     else:
                         items.append(item_class(col, row))
 
                 elif layer.name == "npcs":
                     lines = [l.strip() for l in props["lines"].split("\n") if l.strip()]
-                    npcs.append(NPC(col, row, props["sprite"], props["name"], lines))
+                    npcs.append(NPC(col, row, props["sprite"], obj.name, lines))
 
                 elif layer.name == "start":
                     start = (col, row)

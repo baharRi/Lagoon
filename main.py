@@ -163,6 +163,7 @@ while running:
     for thing in sorted(drawables, key=lambda t:t.rect.bottom):
         if thing.rect.colliderect(camera):
             thing.draw(world)
+    world.blit(current_map["foreground"], camera.topleft, camera)
     
     if state == "playing":
         for npc in current_map["npcs"]:

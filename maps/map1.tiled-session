@@ -1,0 +1,83 @@
+{
+    "activeFile": "map2.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "fileStates": {
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/ground.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 5.5
+        },
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "map1.tmx": {
+            "expandedObjectLayers": [
+                7,
+                5,
+                4,
+                6
+            ],
+            "scale": 1,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 762.5,
+                "y": 481
+            }
+        },
+        "map2.tmx": {
+            "expandedObjectLayers": [
+                7,
+                5,
+                4,
+                6
+            ],
+            "scale": 0.75,
+            "selectedLayer": 5,
+            "viewCenter": {
+                "x": 550,
+                "y": 325.33333333333337
+            }
+        },
+        "map3.tmx": {
+            "expandedObjectLayers": [
+                5,
+                4
+            ],
+            "scale": 3,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 640,
+                "y": 480.16666666666663
+            }
+        }
+    },
+    "last.imagePath": "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets",
+    "map.height": 30,
+    "map.lastUsedFormat": "tmx",
+    "map.width": 40,
+    "openFiles": [
+        "map1.tmx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/ground.tsx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx",
+        "map2.tmx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx",
+        "map3.tmx"
+    ],
+    "project": "map1.tiled-project",
+    "property.type": "int",
+    "recentFiles": [
+        "map1.tmx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/ground.tsx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/dirt_wall.tsx",
+        "map3.tmx",
+        "C:/Users/bahar/Documents/GitHub/Lagoon/assets/tilesets/tree.tsx",
+        "map2.tmx"
+    ],
+    "tileset.lastUsedFormat": "tsx"
+}

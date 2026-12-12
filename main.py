@@ -159,10 +159,11 @@ while running:
     camera = get_camera(player, current_map["background"].get_size())
     world.blit(current_map["background"], camera.topleft, camera)
 
-    drawables = current_map["trees"] + current_map["enemies"] + current_map["items"] + current_map["npcs"] + [player]
+    drawables = current_map["enemies"] + current_map["items"] + current_map["npcs"] + [player]
     for thing in sorted(drawables, key=lambda t:t.rect.bottom):
         if thing.rect.colliderect(camera):
             thing.draw(world)
+    world.blit(current_map["foreground"], camera.topleft, camera)
     
     if state == "playing":
         for npc in current_map["npcs"]:

@@ -16,7 +16,7 @@ class Entity:
     WALK_FRAME_TIME = 8
 
     def __init__(self):
-        self.rect = pygame.Rect(0, 0, self.SIZE, self.SIZE)
+        self.rect = pygame.Rect(0, 0, self.SIZE - 8, self.SIZE // 2)
         self.pos = pygame.Vector2(self.rect.topleft) #exact fractal pos of entity
         self.health = self.MAX_HEALTH
         self.invincible_frames = 0
@@ -32,6 +32,11 @@ class Entity:
         self.anim_timer = 0
 
         self.load_sprites()
+
+    @property
+    def sprite_rect(self):
+        #where the sprite is drawn: bottom-center on the feet hitbox
+        return self.images[self.facing].get_rect(midbottom=self.rect.midbottom)
 
     def load_sprites(self):
         if self.SPRITE_PREFIX is None:
@@ -61,7 +66,7 @@ class Entity:
         return self.health > 0
     
     def place_at(self, col, row):
-        self.rect.topleft = (col * TILE_SIZE + 4, row * TILE_SIZE + 4)
+        self.rect.midbottom = (col * TILE_SIZE + 4, row * TILE_SIZE + 4)
         self.pos.update(self.rect.topleft)
     
     def take_damage(self, amount, source_pos=None):
@@ -99,7 +104,7 @@ class Entity:
             image = self.walk_hit_images[self.facing][i] if flashing else walk[i]
         else:
             image = self.hit_images[self.facing] if flashing else self.images[self.facing]
-        surface.blit(image, self.rect)
+        surface.blit(image, self.sprite_rect)
         #image = self.images[self.facing]
         #if self.alive and self.invincible_frames > 0 and (self.invincible_frames // 5) % 2 == 0:
         #    image = self.hit_images[self.facing]
